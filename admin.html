@@ -166,10 +166,17 @@ td.days .v{color:var(--green);font-weight:800}
   <div class="gate-card">
     <div class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.9 8.9 0 1 0 10.6 10.6Z"/></svg></div>
     <h1>لوحة رفقة الجنة</h1>
-    <p class="sub">ادخل بحساب جوجل بتاعك عشان تشوف بيانات الحلقة.</p>
-    <div class="gbox" id="gbtn"></div>
+    <p class="sub" id="gate-sub">ادخل الباسورد عشان تشوف بيانات الحلقة.</p>
+    <div class="pwbox">
+      <input id="pw1" type="password" placeholder="الباسورد" autocomplete="current-password"
+        style="width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);color:#fff;font-size:16px;font-family:inherit;margin-bottom:10px;text-align:center;outline:none">
+      <input id="pw2" type="password" placeholder="تأكيد الباسورد" autocomplete="new-password" hidden
+        style="width:100%;box-sizing:border-box;padding:13px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);color:#fff;font-size:16px;font-family:inherit;margin-bottom:10px;text-align:center;outline:none">
+      <button id="pw-btn" type="button"
+        style="width:100%;padding:13px 14px;border-radius:14px;border:0;background:#C9A227;color:#0E4A38;font-weight:800;font-size:16px;font-family:inherit;cursor:pointer">دخول</button>
+    </div>
     <p class="err" id="gate-err" role="alert"></p>
-    <p class="foot">الصفحة دي بتفتح لحساب واحد بس.</p>
+    <p class="foot">الصفحة دي بتفتح بباسورد واحد بس.</p>
   </div>
 </section>
 
@@ -213,7 +220,6 @@ td.days .v{color:var(--green);font-weight:800}
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 (function () {
   'use strict';
@@ -222,13 +228,12 @@ td.days .v{color:var(--green);font-weight:800}
   var CLIENT_ID = '469213026918-f71u5i1f3b9q0tn3ogionjev7ls7fuh3.apps.googleusercontent.com';
   var ADMIN_EMAIL = 'mohamedmemyatallah2006@gmail.com';
 
-  var token = null;   /* في الذاكرة بس — مفيش أي تخزين في المتصفح */
+  var pass = null;    /* في الذاكرة بس — مفيش أي تخزين في المتصفح */
   var data = null;
   var busy = false;
-  var gisTries = 0;
 
   function $(id) { return document.getElementById(id); }
-  var gate = $('gate'), app = $('app'), gerr = $('gate-err'), gbox = $('gbtn');
+  var gate = $('gate'), app = $('app'), gerr = $('gate-err');
   var statsEl = $('stats'), stampEl = $('stamp'), mcount = $('mcount');
   var tbody = document.querySelector('#mtbl tbody'), chatEl = $('chat');
   var mempty = $('mempty'), cempty = $('cempty'), q = $('q');
@@ -292,94 +297,105 @@ td.days .v{color:var(--green);font-weight:800}
     } catch (e) { return null; }
   }
 
-  /* ===== تسجيل الدخول بجوجل ===== */
-  function bootGIS() {
-    if (window.google && google.accounts && google.accounts.id) {
-      google.accounts.id.initialize({
-        client_id: CLIENT_ID,
-        callback: onCredential,
-        auto_select: true,
-        cancel_on_tap_outside: false
-      });
-      gbox.textContent = '';
-      google.accounts.id.renderButton(gbox, {
-        type: 'standard', theme: 'filled_black', size: 'large',
-        text: 'signin_with', shape: 'pill', logo_alignment: 'center',
-        locale: 'ar', width: 300
-      });
-      google.accounts.id.prompt();
-      setTimeout(function () { if (!gbox.children.length) fallbackBtn(); }, 1500);
-      return;
-    }
-    if (++gisTries < 40) { setTimeout(bootGIS, 250); return; }
-    gbox.textContent = '';
-    gerr.textContent = 'مش قادر أحمّل تسجيل جوجل. اتأكد من النت وحدّث الصفحة.';
+  /* ===== الباسورد ===== */
+  var mode = 'login';   /* login | choose */
+
+  function api(action) {
+    var qs = '?action=' + encodeURIComponent(action);
+    if (pass) qs += '&pass=' + encodeURIComponent(pass);
+    return fetch(API + qs, { cache: 'no-store', redirect: 'follow' })
+      .then(function (r) { return r.text(); });
   }
 
-  function fallbackBtn() {
-    gbox.textContent = '';
-    var b = el('button', 'gfallback');
-    b.type = 'button';
-    b.appendChild(el('span', null, 'ادخل بحساب جوجل'));
-    b.addEventListener('click', function () {
-      try { google.accounts.id.prompt(); } catch (e) {}
-    });
-    gbox.appendChild(b);
-  }
-
-  function onCredential(resp) {
-    var cred = resp && resp.credential;
-    if (!cred) return;
-    var p = jwt(cred);
-    if (!p) { gerr.textContent = 'مش قادر أقرا بيانات الحساب. جرّب تاني.'; return; }
-    if (String(p.email || '').toLowerCase() !== ADMIN_EMAIL) {
-      gerr.textContent = 'الحساب ده مش مسموح';
-      try { google.accounts.id.disableAutoSelect(); } catch (e) {}
-      return;
+  function showGate(m) {
+    mode = m;
+    gate.hidden = false;
+    app.hidden = true;
+    $('pw1').value = '';
+    $('pw2').value = '';
+    if (m === 'choose') {
+      $('gate-sub').textContent = 'اختار باسورد للوحة (٨ حروف على الأقل).';
+      $('pw2').hidden = false;
+      $('pw-btn').textContent = 'حفظ ودخول';
+    } else {
+      $('gate-sub').textContent = 'ادخل الباسورد عشان تشوف بيانات الحلقة.';
+      $('pw2').hidden = true;
+      $('pw-btn').textContent = 'دخول';
     }
     gerr.textContent = '';
-    token = cred;
-    load();
+    setTimeout(function () { try { $('pw1').focus(); } catch (e) {} }, 60);
   }
 
   function signOut(msg) {
-    token = null;
+    pass = null;
     data = null;
-    app.hidden = true;
-    gate.hidden = false;
     statsEl.textContent = '';
     tbody.textContent = '';
     chatEl.textContent = '';
     stampEl.textContent = '';
     mcount.textContent = '٠';
+    showGate(mode === 'choose' ? 'choose' : 'login');
     gerr.textContent = msg || '';
-    try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+  }
+
+  function boot() {
+    api('adminState').then(function (txt) {
+      var j = null;
+      try { j = JSON.parse(txt); } catch (e) { j = null; }
+      if (!j || j.ok !== true) { showGate('login'); gerr.textContent = 'مش قادر أوصل للسيرفر. حدّث الصفحة.'; return; }
+      showGate(j.hasPass ? 'login' : 'choose');
+    }).catch(function () { showGate('login'); gerr.textContent = 'مش قادر أوصل للسيرفر. حدّث الصفحة.'; });
+  }
+
+  function submitPass() {
+    var p1 = $('pw1').value || '';
+    var p2 = $('pw2').value || '';
+    if (mode === 'choose') {
+      if (p1.length < 8) { gerr.textContent = 'الباسورد لازم ٨ حروف على الأقل.'; return; }
+      if (p1 !== p2) { gerr.textContent = 'الباسوردين مش متطابقين.'; return; }
+      gerr.textContent = '';
+      pass = p1;
+      api('adminSetPass').then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { j = null; }
+        if (j && j.ok === true) { mode = 'login'; load(); return; }
+        pass = null;
+        if (j && j.error === 'already_set') { showGate('login'); gerr.textContent = 'الباسورد متسجل قبل كده، ادخل بيه.'; }
+        else if (j && j.error === 'short') { gerr.textContent = 'الباسورد قصير.'; }
+        else { gerr.textContent = 'مش قادر أحفظ الباسورد. جرّب تاني.'; }
+      }).catch(function () { pass = null; gerr.textContent = 'مش قادر أوصل للسيرفر. جرّب تاني.'; });
+      return;
+    }
+    if (!p1) { gerr.textContent = 'اكتب الباسورد.'; return; }
+    gerr.textContent = '';
+    pass = p1;
+    load();
   }
 
   /* ===== السيرفر ===== */
   function load() {
-    if (!token) { signOut(''); return; }
+    if (!pass) { signOut(''); return; }
     if (busy) return;
     busy = true;
     $('refresh').classList.add('busy');
-    var url = API + '?action=admin&id_token=' + encodeURIComponent(token);
-    fetch(url, { cache: 'no-store', redirect: 'follow' })
-      .then(function (r) { return r.text(); })
+    api('admin')
       .then(function (txt) {
         var j = null;
         try { j = JSON.parse(txt); } catch (e) { j = null; }
-        if (j && j.error === 'unauthorized') {
-          var err = new Error('unauthorized'); err.code = 'unauthorized'; throw err;
-        }
+        if (j && j.error === 'bad_pass') { var e1 = new Error('bad_pass'); e1.code = 'bad_pass'; throw e1; }
+        if (j && j.error === 'locked') { var e2 = new Error('locked'); e2.code = 'locked'; throw e2; }
         if (!j || j.ok !== true) throw new Error('bad');
         data = j;
         render();
         gate.hidden = true;
         app.hidden = false;
+        $('pw1').value = '';
+        $('pw2').value = '';
       })
       .catch(function (e) {
-        if (e && e.code === 'unauthorized') signOut('انتهت الجلسة، ادخل تاني بحساب جوجل.');
-        else toast('مش قادر أوصل للسيرفر. جرّب تحديث تاني.');
+        if (e && e.code === 'bad_pass') { pass = null; showGate('login'); gerr.textContent = 'الباسورد غلط.'; }
+        else if (e && e.code === 'locked') { pass = null; showGate('login'); gerr.textContent = 'محاولات كتير غلط. استنى ١٥ دقيقة وجرب تاني.'; }
+        else { toast('مش قادر أوصل للسيرفر. جرّب تحديث تاني.'); }
       })
       .then(function () {
         busy = false;
@@ -480,7 +496,7 @@ td.days .v{color:var(--green);font-weight:800}
   /* ===== الأحداث ===== */
   q.addEventListener('input', function () { if (data) renderMembers(); });
   $('refresh').addEventListener('click', function () {
-    if (!token) { signOut(''); return; }
+    if (!pass) { signOut(''); return; }
     load();
   });
   $('logout').addEventListener('click', function () {
@@ -488,7 +504,11 @@ td.days .v{color:var(--green);font-weight:800}
     toast('خرجت. الصفحة مش هتعرض حاجة لحد ما تدخل تاني.');
   });
 
-  bootGIS();
+  $('pw-btn').addEventListener('click', submitPass);
+  $('pw1').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitPass(); });
+  $('pw2').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitPass(); });
+
+  boot();
 })();
 </script>
 </body>
