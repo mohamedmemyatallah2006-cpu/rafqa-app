@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E4A38">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>لوحة رفقة الجنة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0E4A38; --green-2:#155C46; --green-d:#0A3529;
+  --gold:#C9B36A; --gold-d:#B79E4E; --gold-l:#F1E8C8;
+  --ink:#17332B; --muted:#6B7A73; --bg:#F4F1E8; --card:#FFFFFF; --line:#E7E2D3;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:'Tajawal','Segoe UI',Tahoma,'Noto Naskh Arabic',system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:16px; line-height:1.6;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input{font-family:inherit}
+
+/* ============ شاشة الدخول ============ */
+#gate{
+  min-height:100vh; min-height:100dvh; display:grid; place-items:center; padding:22px;
+  background:radial-gradient(130% 95% at 50% 0%,#1A6A50 0%,var(--green) 42%,var(--green-d) 100%);
+}
+.gate-card{
+  width:100%; max-width:400px; background:rgba(255,255,255,.07);
+  border:1px solid rgba(201,179,106,.38); border-radius:26px; padding:30px 22px 24px;
+  color:#fff; box-shadow:0 26px 60px rgba(0,0,0,.38); text-align:center;
+}
+.mark{
+  width:66px;height:66px;margin:0 auto 16px;border-radius:22px;
+  background:linear-gradient(150deg,var(--gold) 0%,var(--gold-d) 100%);
+  display:grid;place-items:center;color:var(--green-d);
+  box-shadow:0 10px 24px rgba(0,0,0,.28);
+}
+.mark svg{width:34px;height:34px}
+.gate-card h1{font-size:22px;font-weight:800;margin:0 0 6px}
+.gate-card p.sub{margin:0 0 20px;font-size:14px;color:rgba(255,255,255,.8);line-height:1.9}
+.gbox{display:flex;justify-content:center;min-height:48px;margin-bottom:6px}
+.gbox>div{max-width:100%}
+.gfallback{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;
+  border-radius:14px;font-size:16px;font-weight:800;
+  background:linear-gradient(150deg,var(--gold),var(--gold-d));color:var(--green-d);
+}
+.gfallback svg{width:20px;height:20px}
+.err{margin:10px 0 0;min-height:22px;font-size:14px;color:#FFC9C0;font-weight:600}
+.foot{margin:16px 0 0;font-size:12px;color:rgba(255,255,255,.45);line-height:1.8}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid rgba(14,74,56,.3);border-top-color:var(--green-d);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ============ الهيدر ============ */
+#app{padding-bottom:34px}
+header{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px 16px;background:linear-gradient(150deg,var(--green-2),var(--green));
+  color:#fff;box-shadow:0 4px 18px rgba(14,74,56,.22);
+  padding-top:calc(12px + env(safe-area-inset-top));
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .dot{width:38px;height:38px;border-radius:13px;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--gold),var(--gold-d));display:grid;place-items:center;
+  color:var(--green-d)}
+.brand .dot svg{width:21px;height:21px}
+.brand b{display:block;font-size:16px;line-height:1.25;font-weight:800}
+.brand small{display:block;font-size:12px;color:var(--gold);line-height:1.4;font-weight:500}
+.acts{display:flex;gap:8px;flex:0 0 auto}
+.icon-btn{
+  height:40px;min-width:40px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:700;
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s;
+}
+.icon-btn:active{background:rgba(255,255,255,.22)}
+.icon-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn.busy svg{animation:sp .8s linear infinite}
+
+main{padding:16px;max-width:1080px;margin:0 auto}
+
+/* ============ الأرقام ============ */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 10px 12px;text-align:center;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;top:0;right:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold-l))}
+.stat .n{font-size:31px;font-weight:800;color:var(--green);line-height:1.15;letter-spacing:-.5px}
+.stat .n small{font-size:14px;font-weight:700;color:var(--muted);margin-right:3px}
+.stat .l{font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:500}
+.stat .nm{font-size:12.5px;color:var(--green);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stamp{text-align:center;font-size:12px;color:var(--muted);margin:0 0 14px}
+
+/* ============ الكروت ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(23,51,43,.04)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-h h2{font-size:17px;font-weight:800;margin:0;color:var(--green);display:flex;align-items:center;gap:7px}
+.card-h h2 span{font-size:13px;font-weight:700;color:var(--gold-d);background:var(--gold-l);border-radius:9px;padding:1px 8px}
+.card-h .hint{font-size:12px;color:var(--muted)}
+
+.search{margin-bottom:12px}
+.search input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#FAF8F1;font-size:15px;outline:none;color:var(--ink);transition:border-color .15s,background .15s}
+.search input:focus{border-color:var(--gold);background:#fff}
+.search input::placeholder{color:#9AA69F}
+
+/* ============ جدول الأعضاء ============ */
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead{display:none}
+tbody{display:block}
+tr{display:block;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px;background:#FCFBF6}
+tr:last-child{margin-bottom:0}
+td{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 0;border:0;text-align:right}
+td::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:500;flex:0 0 auto}
+td.v{text-align:left;font-weight:600;color:var(--ink);word-break:break-word}
+td.v>span{display:inline-block;max-width:100%}
+td.v>span[dir=ltr]{font-size:13.5px;direction:ltr;unicode-bidi:isolate;word-break:break-all;text-align:left;line-height:1.5}
+td.name{border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:4px}
+td.name::before{display:none}
+td.name .nm{font-size:16px;font-weight:800;color:var(--green)}
+td.name .tag{font-size:11px;font-weight:700;color:var(--green-d);background:var(--gold-l);border-radius:8px;padding:1px 7px;margin-right:6px}
+td.days .v{color:var(--green);font-weight:800}
+@media(min-width:760px){
+  .stats{grid-template-columns:repeat(4,1fr);gap:14px}
+  .stat{padding:16px 12px 14px}
+  .stat .n{font-size:34px}
+  thead{display:table-header-group}
+  tbody{display:table-row-group}
+  table{border-collapse:separate;border-spacing:0}
+  tr{display:table-row;border:0;border-radius:0;margin:0;background:none}
+  tr:nth-child(even) td{background:#FBF9F2}
+  thead th{background:var(--green);color:#fff;font-size:13px;font-weight:700;padding:11px 10px;text-align:right;white-space:nowrap}
+  thead th:first-child{border-radius:0 12px 0 0}
+  thead th:last-child{border-radius:12px 0 0 0}
+  td{display:table-cell;padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+  td::before{display:none}
+  td.name{border-bottom:1px solid var(--line);margin:0;padding-bottom:11px}
+  td.v{text-align:right}
+  tbody tr:last-child td{border-bottom:0}
+}
+
+/* ============ الشات ============ */
+.chat{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.msg{border:1px solid var(--line);border-radius:14px;padding:9px 12px;background:#FCFBF6}
+.msg .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.msg .who{font-weight:800;color:var(--green);font-size:14.5px}
+.msg .when{font-size:11.5px;color:var(--muted);white-space:nowrap;flex:0 0 auto}
+.msg .what{font-size:15.5px;color:var(--ink);word-break:break-word}
+.msg.today{border-color:var(--gold);background:#FFFDF3}
+
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:22px 8px;margin:0}
+.skel{height:14px;border-radius:8px;background:linear-gradient(90deg,#EFEBDF,#F7F4EA,#EFEBDF);background-size:200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--green-d);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:60;max-width:90vw;text-align:center;border:1px solid rgba(201,179,106,.4)}
+</style>
+</head>
+<body>
+<section id="gate">
+  <div class="gate-card">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.9 8.9 0 1 0 10.6 10.6Z"/></svg></div>
+    <h1>لوحة رفقة الجنة</h1>
+    <p class="sub">ادخل بحساب جوجل بتاعك عشان تشوف بيانات الحلقة.</p>
+    <div class="gbox" id="gbtn"></div>
+    <p class="err" id="gate-err" role="alert"></p>
+    <p class="foot">الصفحة دي بتفتح لحساب واحد بس.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header>
+    <div class="brand">
+      <div class="dot"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6a8.9 8.9 0 1 0 10.6 10.6Z"/></svg></div>
+      <div><b>رفقة الجنة</b><small>لوحة الحلقة</small></div>
+    </div>
+    <div class="acts">
+      <button id="refresh" class="icon-btn" type="button" aria-label="تحديث">
+        <svg viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V9h-5.5"/></svg>
+      </button>
+      <button id="logout" class="icon-btn" type="button">خروج</button>
+    </div>
+  </header>
+  <main>
+    <section class="stats" id="stats" aria-live="polite"></section>
+    <p class="stamp" id="stamp"></p>
+
+    <section class="card">
+      <div class="card-h"><h2>الأعضاء <span id="mcount">٠</span></h2></div>
+      <div class="search"><input id="q" type="search" placeholder="ابحث بالاسم أو الرقم" autocomplete="off"></div>
+      <table id="mtbl">
+        <thead><tr>
+          <th>الاسم</th><th>الرقم</th><th>الحساب</th><th>الموقع</th>
+          <th>التسجيل</th><th>آخر ظهور</th><th>أيام الفجر</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="empty" id="mempty" hidden></p>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2>الشات</h2><span class="hint">آخر ٥٠ رسالة</span></div>
+      <ul class="chat" id="chat"></ul>
+      <p class="empty" id="cempty" hidden>مفيش رسايل لسه.</p>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://script.google.com/macros/s/AKfycbxEZPXDii7wzwoqyAXFomc_cjXAZiue_CLkUDnjKJoCdEp2Ah5d6JqSxcNosZ9mqB8V/exec';
+  var CLIENT_ID = '469213026918-f71u5i1f3b9q0tn3ogionjev7ls7fuh3.apps.googleusercontent.com';
+  var ADMIN_EMAIL = 'mohamedmemyatallah2006@gmail.com';
+
+  var token = null;   /* في الذاكرة بس — مفيش أي تخزين في المتصفح */
+  var data = null;
+  var busy = false;
+  var gisTries = 0;
+
+  function $(id) { return document.getElementById(id); }
+  var gate = $('gate'), app = $('app'), gerr = $('gate-err'), gbox = $('gbtn');
+  var statsEl = $('stats'), stampEl = $('stamp'), mcount = $('mcount');
+  var tbody = document.querySelector('#mtbl tbody'), chatEl = $('chat');
+  var mempty = $('mempty'), cempty = $('cempty'), q = $('q');
+  var toastEl = $('toast'), toastT = null;
+
+  var AR = '٠١٢٣٤٥٦٧٨٩';
+  var MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+                'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  /* ===== أرقام وتواريخ بالعربي ===== */
+  function ar(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/[0-9]/g, function (d) { return AR.charAt(+d); });
+  }
+  function lat(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/[٠-٩]/g, function (c) { return String(AR.indexOf(c)); });
+  }
+  function arTime(t) {
+    if (!t) return '';
+    var p = String(t).split(':');
+    var h = parseInt(p[0], 10);
+    if (isNaN(h)) return ar(t);
+    var m = p[1] || '00';
+    var ap = h < 12 ? 'ص' : 'م';
+    var hh = h % 12; if (hh === 0) hh = 12;
+    return ar(hh) + ':' + ar(m) + ' ' + ap;
+  }
+  function arDate(s) {
+    if (!s) return '—';
+    var parts = String(s).trim().split(/\s+/);
+    var d = (parts[0] || '').split('/');
+    if (d.length !== 3) return ar(s);
+    var out = ar(parseInt(d[0], 10)) + ' ' + (MONTHS[parseInt(d[1], 10) - 1] || '') + ' ' + ar(d[2]);
+    if (parts[1]) out += ' · ' + arTime(parts[1]);
+    return out;
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    if (toastT) clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.hidden = true; }, 3600);
+  }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  /* ===== قراءة التوكن للعرض بس — التحقق الحقيقي عند السيرفر ===== */
+  function jwt(t) {
+    try {
+      var b = String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      while (b.length % 4) b += '=';
+      var bin = atob(b);
+      var bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder('utf-8').decode(bytes));
+    } catch (e) { return null; }
+  }
+
+  /* ===== تسجيل الدخول بجوجل ===== */
+  function bootGIS() {
+    if (window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.initialize({
+        client_id: CLIENT_ID,
+        callback: onCredential,
+        auto_select: true,
+        cancel_on_tap_outside: false
+      });
+      gbox.textContent = '';
+      google.accounts.id.renderButton(gbox, {
+        type: 'standard', theme: 'filled_black', size: 'large',
+        text: 'signin_with', shape: 'pill', logo_alignment: 'center',
+        locale: 'ar', width: 300
+      });
+      google.accounts.id.prompt();
+      setTimeout(function () { if (!gbox.children.length) fallbackBtn(); }, 1500);
+      return;
+    }
+    if (++gisTries < 40) { setTimeout(bootGIS, 250); return; }
+    gbox.textContent = '';
+    gerr.textContent = 'مش قادر أحمّل تسجيل جوجل. اتأكد من النت وحدّث الصفحة.';
+  }
+
+  function fallbackBtn() {
+    gbox.textContent = '';
+    var b = el('button', 'gfallback');
+    b.type = 'button';
+    b.appendChild(el('span', null, 'ادخل بحساب جوجل'));
+    b.addEventListener('click', function () {
+      try { google.accounts.id.prompt(); } catch (e) {}
+    });
+    gbox.appendChild(b);
+  }
+
+  function onCredential(resp) {
+    var cred = resp && resp.credential;
+    if (!cred) return;
+    var p = jwt(cred);
+    if (!p) { gerr.textContent = 'مش قادر أقرا بيانات الحساب. جرّب تاني.'; return; }
+    if (String(p.email || '').toLowerCase() !== ADMIN_EMAIL) {
+      gerr.textContent = 'الحساب ده مش مسموح';
+      try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+      return;
+    }
+    gerr.textContent = '';
+    token = cred;
+    load();
+  }
+
+  function signOut(msg) {
+    token = null;
+    data = null;
+    app.hidden = true;
+    gate.hidden = false;
+    statsEl.textContent = '';
+    tbody.textContent = '';
+    chatEl.textContent = '';
+    stampEl.textContent = '';
+    mcount.textContent = '٠';
+    gerr.textContent = msg || '';
+    try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+  }
+
+  /* ===== السيرفر ===== */
+  function load() {
+    if (!token) { signOut(''); return; }
+    if (busy) return;
+    busy = true;
+    $('refresh').classList.add('busy');
+    var url = API + '?action=admin&id_token=' + encodeURIComponent(token);
+    fetch(url, { cache: 'no-store', redirect: 'follow' })
+      .then(function (r) { return r.text(); })
+      .then(function (txt) {
+        var j = null;
+        try { j = JSON.parse(txt); } catch (e) { j = null; }
+        if (j && j.error === 'unauthorized') {
+          var err = new Error('unauthorized'); err.code = 'unauthorized'; throw err;
+        }
+        if (!j || j.ok !== true) throw new Error('bad');
+        data = j;
+        render();
+        gate.hidden = true;
+        app.hidden = false;
+      })
+      .catch(function (e) {
+        if (e && e.code === 'unauthorized') signOut('انتهت الجلسة، ادخل تاني بحساب جوجل.');
+        else toast('مش قادر أوصل للسيرفر. جرّب تحديث تاني.');
+      })
+      .then(function () {
+        busy = false;
+        $('refresh').classList.remove('busy');
+      });
+  }
+
+  /* ===== العرض ===== */
+  function statCard(num, label, sub) {
+    var d = el('div', 'stat');
+    d.appendChild(el('div', 'n', num));
+    d.appendChild(el('div', 'l', label));
+    if (sub) d.appendChild(el('div', 'nm', sub));
+    return d;
+  }
+
+  function render() {
+    var s = data.stats || {};
+    statsEl.textContent = '';
+    statsEl.appendChild(statCard(ar(s.total || 0), 'عدد الأعضاء'));
+    statsEl.appendChild(statCard(ar(s.today || 0), 'عدد النهاردة'));
+    statsEl.appendChild(statCard(ar(s.topDays || 0), 'أعلى واحد في الأيام', s.top || '—'));
+    statsEl.appendChild(statCard(ar(s.msgs || 0), 'رسايل الشات النهاردة'));
+    stampEl.textContent = data.updated ? ('آخر تحديث: ' + arDate(data.updated)) : '';
+    renderMembers();
+    renderChat();
+  }
+
+  function cell(label, value, extra, dir) {
+    var td = el('td', 'v' + (extra ? ' ' + extra : ''));
+    var sp = el('span', null, value);
+    if (dir) sp.setAttribute('dir', dir);
+    td.appendChild(sp);
+    td.setAttribute('data-label', label);
+    return td;
+  }
+
+  function memberRow(m) {
+    var tr = el('tr');
+    var td = el('td', 'name');
+    td.appendChild(el('span', 'nm', m.name || 'عضو'));
+    if (m.lastToday) td.appendChild(el('span', 'tag', 'النهاردة'));
+    tr.appendChild(td);
+    tr.appendChild(cell('الرقم', m.phone ? ar(m.phone) : '—'));
+    tr.appendChild(cell('الحساب', m.email || '—', null, 'ltr'));
+    tr.appendChild(cell('الموقع', m.city || '—'));
+    tr.appendChild(cell('التسجيل', arDate(m.reg)));
+    tr.appendChild(cell('آخر ظهور', m.lastToday
+      ? ('النهاردة ' + arTime(String(m.last || '').split(' ')[1] || ''))
+      : arDate(m.last)));
+    tr.appendChild(cell('أيام الفجر', ar(m.days || 0), 'days'));
+    return tr;
+  }
+
+  function renderMembers() {
+    var all = (data && data.members) || [];
+    var needle = lat(q.value || '').replace(/\s+/g, '').toLowerCase();
+    var frag = document.createDocumentFragment();
+    var shown = 0;
+    for (var i = 0; i < all.length; i++) {
+      var m = all[i];
+      if (needle) {
+        var name = String(m.name || '').toLowerCase();
+        var phone = lat(m.phone || '');
+        var mail = String(m.email || '').toLowerCase();
+        if (name.indexOf(needle) < 0 && phone.indexOf(needle) < 0 && mail.indexOf(needle) < 0) continue;
+      }
+      frag.appendChild(memberRow(m));
+      shown++;
+    }
+    tbody.textContent = '';
+    tbody.appendChild(frag);
+    mcount.textContent = ar(shown);
+    if (!all.length) { mempty.textContent = 'مفيش أعضاء لسه.'; mempty.hidden = false; }
+    else if (!shown) { mempty.textContent = 'مفيش عضو بالاسم أو الرقم ده.'; mempty.hidden = false; }
+    else mempty.hidden = true;
+  }
+
+  function renderChat() {
+    var list = (data && data.chat) || [];
+    chatEl.textContent = '';
+    if (!list.length) { cempty.hidden = false; return; }
+    cempty.hidden = true;
+    var frag = document.createDocumentFragment();
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      var li = el('li', 'msg' + (m.today ? ' today' : ''));
+      var top = el('div', 'top');
+      top.appendChild(el('span', 'who', m.name || 'عضو'));
+      top.appendChild(el('span', 'when', m.today ? ('النهاردة ' + arTime(m.time)) : arDate(m.date + ' ' + m.time)));
+      li.appendChild(top);
+      li.appendChild(el('div', 'what', m.word || ''));
+      frag.appendChild(li);
+    }
+    chatEl.appendChild(frag);
+  }
+
+  /* ===== الأحداث ===== */
+  q.addEventListener('input', function () { if (data) renderMembers(); });
+  $('refresh').addEventListener('click', function () {
+    if (!token) { signOut(''); return; }
+    load();
+  });
+  $('logout').addEventListener('click', function () {
+    signOut('');
+    toast('خرجت. الصفحة مش هتعرض حاجة لحد ما تدخل تاني.');
+  });
+
+  bootGIS();
+})();
+</script>
+</body>
+</html>
